@@ -190,3 +190,60 @@ WantedBy=multi-user.target
 ```
 
 Enabling and running that will serve the website on `http://localhost:3000`, so if you want to route public traffic to it, you'll need to set up something like nginx to proxy the connections to it.
+
+## Updating Rust
+
+If you want to update the Rust compiler used to build crates (and the Rustdoc that comes with it), you need to make sure you don't interrupt any existing crate builds. The daemon waits for 60 seconds between checking for new crates, so you need to make sure you catch it during that window. Since we hooked the daemon into systemd, the logs will be available in its journal. Running `journalctl -efu cratesfyi` (it may need to be run as root if nothing appears) will show the latest log output and show new entries as they appear. You're looking for a message like "Finished building new crates, going back to sleep" or "Queue is empty, going back to sleep", which indicates that the crate-building thread is waiting.
+
+To prevent the queue from building more crates, run the following:
+
+```console
+$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build lock"
+```
+
+This will create a lock file in the prefix directory that will prevent more crates from being built. At this point, you can update the rustc inside the container and add the rustdoc static files to the database:
+
+```console
+# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup update'
+$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build add-essential-files"
+```
+
+Once this is done, you can unlock the queue to allow crates to build again:
+
+```console
+$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build unlock"
+```
+
+And we're done! New crates will start being built with the new rustc. If you want to rebuild any existing docs with the new rustdoc, you need to manually build them - there's no automated way to rebuild failed docs or docs from a certain rust version yet.
+
+## Updating docs.rs
+
+To update the code for docs.rs itself, you can follow a similar approach. First, watch the logs so you can stop the daemon from building more crates. (You can replace the lock command with a `systemctl stop cratesfyi` if you don't mind the web server being down while you build.)
+
+```console
+# journalctl -efu cratesfyi
+(wait for build daemon to sleep)
+$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build lock"
+```
+
+Once the daemon has stopped, you can start updating the code and rebuilding:
+
+```console
+$ sudo su - cratesfyi -c "cd ~/docs.rs && git pull"
+$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo build --release"
+```
+
+Now that we have a shiny new build, we need to make sure the service is using it:
+
+```console
+# cp -v /home/cratesfyi/docs.rs/target/release/cratesfyi /var/lib/lxc/cratesfyi-container/rootfs/usr/local/bin
+# systemctl restart cratesfyi
+```
+
+Next, we can unlock the builder so it can start checking new crates:
+
+```console
+$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build unlock"
+```
+
+And we're done! Changes to the site or the build behavior should be visible now.
