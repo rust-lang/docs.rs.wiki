@@ -104,19 +104,19 @@ Now we need to do some setup *inside* this container. You can either copy all th
 Inside the container, we also need to set up a `cratesfyi` user, and install Rust for it. In addition to the base Rust installation, we also need to install all the default targets so that we can build docs for all the Tier 1 platforms. The Rust compiler installed inside the container is the one that builds all the docs, so if you want to use a new Rustdoc feature, this is the compiler to update.
 
 ```console
-# lxc-attach -n cratesfyi-container -- adduser --disabled-login --disabled-password --gecos "" cratesfyi
-# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain nightly'
-# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add i686-apple-darwin'
-# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add i686-pc-windows-msvc'
-# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add i686-unknown-linux-gnu'
-# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add x86_64-apple-darwin'
-# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add x86_64-pc-windows-msvc'
+lxc-attach -n cratesfyi-container -- adduser --disabled-login --disabled-password --gecos "" cratesfyi
+lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain nightly'
+lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add i686-apple-darwin'
+lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add i686-pc-windows-msvc'
+lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add i686-unknown-linux-gnu'
+lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add x86_64-apple-darwin'
+lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup target add x86_64-pc-windows-msvc'
 ```
 
 Now that we have Rust installed inside the container, we can use a trick to give the `cratesfyi` user on the *host* the same Rust compiler as the *container*. By symlinking the following directories into its user directory, we don't need to track a *third* toolchain.
 
 ```console
-$ for directory in .cargo .rustup .multirust; do  [[ -h /home/cratesfyi/$directory ]] || sudo -u cratesfyi ln -vs /var/lib/lxc/cratesfyi-container/rootfs/home/cratesfyi/$directory /home/cratesfyi/; done
+for directory in .cargo .rustup .multirust; do  [[ -h /home/cratesfyi/$directory ]] || sudo -u cratesfyi ln -vs /var/lib/lxc/cratesfyi-container/rootfs/home/cratesfyi/$directory /home/cratesfyi/; done
 ```
 
 ## Environment for the `cratesfyi` user
@@ -146,9 +146,9 @@ export PATH="$PATH:$HOME/docs.rs/target/release"
 Now we can actually clone and build the docs.rs source! The location of it doesn't matter much, but again, we want it to be owned by `cratesfyi` so it can build and run the final executable. In addition, we copy the built `cratesfyi` binary into the container so that it can be used to arrange builds on the inside.
 
 ```console
-$ sudo -u cratesfyi git clone https://github.com/rust-lang-nursery/docs.rs.git ~cratesfyi/docs.rs
-$ sudo su - cratesfyi -c 'cd ~/docs.rs && cargo build --release'
-# cp -v /home/cratesfyi/docs.rs/target/release/cratesfyi /var/lib/lxc/cratesfyi-container/rootfs/usr/local/bin
+sudo -u cratesfyi git clone https://github.com/rust-lang-nursery/docs.rs.git ~cratesfyi/docs.rs
+sudo su - cratesfyi -c 'cd ~/docs.rs && cargo build --release'
+cp -v /home/cratesfyi/docs.rs/target/release/cratesfyi /var/lib/lxc/cratesfyi-container/rootfs/usr/local/bin
 ```
 
 ## PostgreSQL
@@ -156,13 +156,13 @@ $ sudo su - cratesfyi -c 'cd ~/docs.rs && cargo build --release'
 Now that we have the repository built, we can use it to set up the database. Docs.rs uses a Postgres database to store information about crates and their documentation. To set one up, we first need to ask Postgres to create the database, and then run the docs.rs command to create the initial tables and content:
 
 ```console
-$ sudo -u postgres sh -c "psql -c \"CREATE USER cratesfyi WITH PASSWORD 'password';\""
-$ sudo -u postgres sh -c "psql -c \"CREATE DATABASE cratesfyi OWNER cratesfyi;\""
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- database init"
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build add-essential-files"
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build crate rand 0.5.5"
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- database update-search-index"
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- database update-release-activity"
+sudo -u postgres sh -c "psql -c \"CREATE USER cratesfyi WITH PASSWORD 'password';\""
+sudo -u postgres sh -c "psql -c \"CREATE DATABASE cratesfyi OWNER cratesfyi;\""
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- database init"
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build add-essential-files"
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build crate rand 0.5.5"
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- database update-search-index"
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- database update-release-activity"
 ```
 
 ## Server configuration
@@ -196,20 +196,20 @@ If you want to update the Rust compiler used to build crates (and the Rustdoc th
 To prevent the queue from building more crates, run the following:
 
 ```console
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build lock"
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build lock"
 ```
 
 This will create a lock file in the prefix directory that will prevent more crates from being built. At this point, you can update the rustc inside the container and add the rustdoc static files to the database:
 
 ```console
-# lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup update'
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build add-essential-files"
+lxc-attach -n cratesfyi-container -- su - cratesfyi -c 'rustup update'
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build add-essential-files"
 ```
 
 Once this is done, you can unlock the queue to allow crates to build again:
 
 ```console
-$ sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build unlock"
+sudo su - cratesfyi -c "cd ~/docs.rs && cargo run --release -- build unlock"
 ```
 
 And we're done! New crates will start being built with the new rustc. If you want to rebuild any existing docs with the new rustdoc, you need to manually build them - there's no automated way to rebuild failed docs or docs from a certain rust version yet.
