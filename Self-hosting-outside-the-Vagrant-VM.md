@@ -128,6 +128,7 @@ Write the following into `/home/cratesfyi/.cratesfyi.env`. If you have a GitHub 
 ```
 CRATESFYI_PREFIX=/cratesfyi-prefix
 CRATESFYI_DATABASE_URL=postgresql://cratesfyi:password@localhost
+CRATESFYI_CONTAINER_NAME=cratesfyi-container
 CRATESFYI_GITHUB_USERNAME=
 CRATESFYI_GITHUB_ACCESSTOKEN=
 RUST_LOG=cratesfyi
