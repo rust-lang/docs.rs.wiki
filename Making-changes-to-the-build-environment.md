@@ -73,3 +73,25 @@ $ CONTAINER="$("docker" "create" \
         "+nightly" "doc" --offline --locked "--lib" "--no-deps" "--target" "x86_64-unknown-linux-gnu")"
 $ docker start -ai "$CONTAINER"
 ```
+
+## Making a pull request
+
+Once you are sure your package builds, you can make a pull request to get it adopted upstream for docs.rs and crater. Go to https://github.com/rust-lang/crates-build-env and click 'Fork' in the top right. Locally, add your fork as a remote in git and push your changes:
+
+```console
+$ git remote add personal https://github.com/<your_username_here>/crates-build-env
+$ git add -u
+$ git commit -m 'add packages necessary for <your_package_here> to compile'
+$ git push personal
+```
+
+Back on github, make a pull request:
+
+1. Go to https://github.com/rust-lang/crates-build-env/compare
+2. Click 'compare across forks'
+3. Click 'head repository' -> <your_username>/crates-build-env
+4. Click 'Create pull request'
+5. Add a description of what packages you added and what crate they fixed
+6. Click 'Create pull request' again in the bottom right.
+
+Hopefully your changes will be merged quickly! After that you can either publish a point release (rebuilds your docs immediately) or request for a member of the docs.rs team to schedule a new build (may take a while depending on their schedules).
