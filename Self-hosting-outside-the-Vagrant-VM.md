@@ -1,3 +1,5 @@
+These are instructions for deploying the server in a production environment. For instructions on developing locally without docker-compose, see https://github.com/rust-lang/docs.rs/wiki/Developing-without-docker-compose.
+
 While the Vagrant VM allows for easier setup of the required dependencies and environment, here is a breakdown of what it takes to turn a regular server into its own version of docs.rs.
 
 Beware: This process is rather rough! Attempts at cleaning it up, automating setup components, etc, would be greatly appreciated!
