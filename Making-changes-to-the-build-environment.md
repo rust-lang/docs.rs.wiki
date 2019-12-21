@@ -76,7 +76,11 @@ $ CONTAINER="$("docker" "create" \
 $ docker start -ai "$CONTAINER"
 ```
 
-## Making a pull request
+## Run the lint script
+
+Before you make a PR, run the shell script `ci/lint.sh` and make sure it passes. It ensures `packages.txt` is in order and will tell you exactly what changes you need to make if not.
+
+## Make a pull request
 
 Once you are sure your package builds, you can make a pull request to get it adopted upstream for docs.rs and crater. Go to https://github.com/rust-lang/crates-build-env and click 'Fork' in the top right. Locally, add your fork as a remote in git and push your changes:
 
