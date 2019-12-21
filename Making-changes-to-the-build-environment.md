@@ -2,6 +2,8 @@ This is not intended for anything other than testing changes to rustops/crates-b
 
 Rustwide internally uses `rustops/crates-build-env` as the build environment for the crate. If you want to add a system package for crates to link to, this is place you're looking for.
 
+NOTE: these instructions currently only work on Linux, see https://github.com/rust-lang/docs.rs/issues/522 for a possible workaround on other Unix platforms.
+
 ## Getting started
 
 First, clone the crates-build-env repo:
