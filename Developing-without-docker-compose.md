@@ -88,3 +88,20 @@ $ cargo run database update-release-activity
 # As a workaround, you can run `docker pull rustops/crates-build-env` in a separate terminal.
 $ cargo run build crate rand 0.5.5
 ```
+
+## Resetting the database
+
+Occasionally, if you make changes to the migrations in a PR, those migrations will be saved in the database but will not be in the code when you switch back to the master branch. In this case, there is no way to undo the migration without knowing exactly which version of the code made the change (`cargo migrate` will have no effect). Here is a convenient shell script to reset the database so you don't have to remember how to undo your changes.
+
+NOTE: DO NOT RUN THIS IN PRODUCTION.
+
+```sh
+#!/bin/sh
+set -euv
+
+. ./env.sh
+
+sudo -u postgres dropdb cratesfyi --if-exists
+sudo -u postgres psql -c 'CREATE DATABASE cratesfyi OWNER cratesfyi;'
+cargo run database migrate
+```
