@@ -30,7 +30,7 @@ Be warned - this builds over 350 crates! Depending on your computer, this may
 take upwards of 10 minutes.
 
 ```console
-$ git clone https://github.com/rust-lang-nursery/docs.rs && cd docs.rs
+$ git clone https://github.com/rust-lang/docs.rs && cd docs.rs
 $ cargo build
 ```
 
