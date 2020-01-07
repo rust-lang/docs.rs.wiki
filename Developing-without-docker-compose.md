@@ -89,6 +89,10 @@ $ cargo run database update-release-activity
 $ cargo run build crate rand 0.5.5
 ```
 
+## Building on platforms other than Linux
+
+This is not currently possible. We assume in several places that the rustup toolchain is x86_64-unknown-linux-gnu. As a result, the only way to build on Mac or Alpine is to use the docker-compose file.
+
 ## Resetting the database
 
 Occasionally, if you make changes to the migrations in a PR, those migrations will be saved in the database but will not be in the code when you switch back to the master branch. In this case, there is no way to undo the migration without knowing exactly which version of the code made the change (`cargo migrate` will have no effect). Here is a convenient shell script to reset the database so you don't have to remember how to undo your changes.
