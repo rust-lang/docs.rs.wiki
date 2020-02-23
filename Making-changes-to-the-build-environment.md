@@ -1,8 +1,4 @@
-This is not intended for anything other than testing changes to rustops/crates-build-env. In almost every other scenario, you should use docker-compose or https://github.com/rust-lang/docs.rs/wiki/Developing-without-docker-compose instead.
-
 Rustwide internally uses `rustops/crates-build-env` as the build environment for the crate. If you want to add a system package for crates to link to, this is place you're looking for.
-
-NOTE: these instructions currently only work on Linux, see https://github.com/rust-lang/docs.rs/issues/522 for a possible workaround on other Unix platforms.
 
 ## Getting started
 
@@ -24,28 +20,22 @@ $ docker build --tag build-env .
 
 ## Testing the image
 
-Use the image to build your crate. This command assumes you are in the directory of your crates' source; if not, `cd` there now. If you have never built the crate before, run `cargo check` now so that cargo will download your dependencies and generate `Cargo.lock`.
-
-The following command replicates the environment used on docs.rs precisely. If it builds here, it should build on docs.rs, barring of course any changes you've made to `build-env`.
+Use the image to build your crate.
 
 ```
-$ cd /path/to/your/crate
-$ CONTAINER="$("docker" "create" \
-    "-v" "$(realpath ./target):/opt/rustwide/target:rw,Z" \
-    "-v" "$(realpath .):/opt/rustwide/workdir:ro,Z" \
-    "-v" ~/.cargo:/opt/rustwide/cargo-home:ro,Z \
-    "-v" ~/.rustup:/opt/rustwide/rustup-home:ro,Z \
-    "-e" "SOURCE_DIR=/opt/rustwide/workdir" "-e" "MAP_USER_ID=$(id -u)" \
-    "-e" "CARGO_TARGET_DIR=/opt/rustwide/target" "-e" "RUSTFLAGS=" \
-    "-e" 'RUSTDOCFLAGS=-Z unstable-options 
-        --resource-suffix -20191116-1.41.0-nightly-5c5b8afd8 
-        --static-root-path / --disable-per-crate-search' \
-    "-e" "CARGO_HOME=/opt/rustwide/cargo-home" \
-    "-e" "RUSTUP_HOME=/opt/rustwide/rustup-home" \
-    "-w" "/opt/rustwide/workdir" "-m" "3221225472" "--network" "none" \
-    "build-env" "/opt/rustwide/cargo-home/bin/cargo" \
-        "+nightly" "doc" --offline --locked "--lib" "--no-deps" "--target" "x86_64-unknown-linux-gnu")"
-$ docker start -ai "$CONTAINER"
+$ cd /path/to/docs.rs
+$ docker-compose build
+# NOTE: this must be an absolute path, not a relative path
+# On platforms with coreutils, you can instead use `$(realpath ../relative/path)`
+$ YOUR_CRATE=/path/to/your/crate
+# avoid docker-compose creating the volume if it doesn't exist
+$ if [ -e "$YOUR_CRATE" ]; then
+  docker-compose run -e DOCS_RS_LOCAL_IMAGE=build-env \
+                     -v "$YOUR_CRATE":/opt/rustwide/workdir \
+    web build crate --local /opt/rustwide/workdir
+else
+  echo "$YOUR_CRATE does not exist";
+fi
 ```
 
 ## Making multiple changes
@@ -56,24 +46,12 @@ On line 7 of the Dockerfile, add this line: `RUN apt-get install -y your_second_
 Rerun the build and start the container; it should take much less time now:
 
 ```console
+$ cd /path/to/crates-build-env
 $ docker build --tag build-env .
-$ cd /path/to/your/crate
-$ CONTAINER="$("docker" "create" \
-    "-v" "$(realpath ./target):/opt/rustwide/target:rw,Z" \
-    "-v" "$(realpath .):/opt/rustwide/workdir:ro,Z" \
-    "-v" ~/.cargo:/opt/rustwide/cargo-home:ro,Z \
-    "-v" ~/.rustup:/opt/rustwide/rustup-home:ro,Z \
-    "-e" "SOURCE_DIR=/opt/rustwide/workdir" "-e" "MAP_USER_ID=$(id -u)" \
-    "-e" "CARGO_TARGET_DIR=/opt/rustwide/target" "-e" "RUSTFLAGS=" \
-    "-e" 'RUSTDOCFLAGS=-Z unstable-options 
-        --resource-suffix -20191116-1.41.0-nightly-5c5b8afd8 
-        --static-root-path / --disable-per-crate-search' \
-    "-e" "CARGO_HOME=/opt/rustwide/cargo-home" \
-    "-e" "RUSTUP_HOME=/opt/rustwide/rustup-home" \
-    "-w" "/opt/rustwide/workdir" "-m" "3221225472" "--network" "none" \
-    "build-env" "/opt/rustwide/cargo-home/bin/cargo" \
-        "+nightly" "doc" --offline --locked "--lib" "--no-deps" "--target" "x86_64-unknown-linux-gnu")"
-$ docker start -ai "$CONTAINER"
+$ cd /path/to/docs.rs
+$ docker-compose run -e DOCS_RS_LOCAL_IMAGE=build-env \
+                     -v "$YOUR_CRATE":/opt/rustwide/workdir \
+    web build crate --local /opt/rustwide/workdir
 ```
 
 ## Run the lint script
