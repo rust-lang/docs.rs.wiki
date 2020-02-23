@@ -1,1 +1,1 @@
-Welcome to the docs.rs wiki!
+Welcome to the docs.rs wiki! This page is no longer maintained. Please see https://forge.rust-lang.org/docs-rs/ for the new wiki.
