@@ -1,3 +1,5 @@
+**This page is no longer maintained**. See https://forge.rust-lang.org/docs-rs/ for the updated wiki.
+
 Rustwide internally uses `rustops/crates-build-env` as the build environment for the crate. If you want to add a system package for crates to link to, this is place you're looking for.
 
 ## Getting started

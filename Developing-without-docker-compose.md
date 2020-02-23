@@ -1,3 +1,5 @@
+**This page is no longer maintained**. See https://forge.rust-lang.org/docs-rs/ for the updated wiki.
+
 These are instructions for developing docs.rs locally. For deploying in a production environment, see https://github.com/rust-lang/docs.rs/wiki/Self-hosting-outside-the-Vagrant-VM.
 
 While the docker-compose allows for easier setup of the required dependencies and environment, here is a breakdown of how to use the service without an outer docker container. This is useful e.g. for quickly iterating during development.
